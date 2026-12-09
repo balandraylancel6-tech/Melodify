@@ -168,3 +168,81 @@
     gap: 12px;
   }
 }
+
+/* ---------- Polish ---------- */
+.card {
+  border: 1px solid transparent;
+}
+
+.card:hover {
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+
+.card:active {
+  transform: scale(0.98);
+}
+
+.card img {
+  transition: transform 0.35s var(--ease);
+}
+
+.card:hover img {
+  transform: scale(1.03);
+}
+
+.fab {
+  transition: transform 0.2s;
+}
+
+.fab:hover {
+  transform: scale(1.12) !important;
+}
+
+.row.playing img {
+  box-shadow: 0 0 0 2px var(--purple);
+}
+
+/* play button shows on hover (desktop) or for the current song */
+@media (hover: hover) {
+  .row [data-act="play"] {
+    opacity: 0;
+  }
+
+  .row:hover [data-act="play"],
+  .row:focus-within [data-act="play"],
+  .row.playing [data-act="play"] {
+    opacity: 1;
+  }
+}
+
+.head img,
+.head .avatar {
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+.head .page-title {
+  font-size: clamp(28px, 5vw, 48px);
+  line-height: 1.05;
+}
+
+@media (max-width: 720px) {
+  .head {
+    gap: 16px;
+  }
+
+  .head img,
+  .head .avatar {
+    width: 130px;
+    height: 130px;
+  }
+
+  .row {
+    gap: 4px;
+  }
+
+  .icon {
+    width: 32px;
+    height: 32px;
+  }
+}
