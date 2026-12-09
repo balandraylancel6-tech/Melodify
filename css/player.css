@@ -103,3 +103,55 @@
     height: 38px;
   }
 }
+
+/* ---------- Polish ---------- */
+.np img {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+.icon.big {
+  transition: 0.2s;
+}
+
+.icon.big:hover {
+  box-shadow: 0 0 22px rgba(192, 132, 252, 0.6);
+}
+
+/* progress and volume grow on hover and show the handle */
+input[type="range"] {
+  transition: height 0.15s;
+}
+
+input[type="range"]:hover {
+  height: 7px;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  transform: scale(0);
+  transition: transform 0.15s;
+}
+
+input[type="range"]:hover::-webkit-slider-thumb,
+input[type="range"]:focus-visible::-webkit-slider-thumb {
+  transform: scale(1);
+}
+
+input[type="range"]::-moz-range-thumb {
+  transform: scale(0);
+  transition: transform 0.15s;
+}
+
+input[type="range"]:hover::-moz-range-thumb {
+  transform: scale(1);
+}
+
+@media (max-width: 720px) {
+  /* no hover on touch screens: keep the handle visible */
+  input[type="range"]::-webkit-slider-thumb {
+    transform: scale(1);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    transform: scale(1);
+  }
+}
