@@ -1,27 +1,177 @@
+/* Screen: Home (#/home) */
+
+/* ---------- Hero banner ---------- */
 .hero {
-  border-radius: 20px;
-  padding: 44px;
-  margin-bottom: 34px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 300px;
+  margin-bottom: 20px;
+  padding: 48px;
+  border-radius: 24px;
+  border: 1px solid rgba(192, 132, 252, 0.18);
   background:
     radial-gradient(
-      circle at 85% 20%,
-      rgba(192, 132, 252, 0.45),
+      circle at 88% 15%,
+      rgba(192, 132, 252, 0.5),
+      transparent 48%
+    ),
+    radial-gradient(
+      circle at 10% 110%,
+      rgba(139, 92, 246, 0.3),
       transparent 50%
     ),
-    linear-gradient(135deg, #2a1458, #14141a 70%);
+    linear-gradient(135deg, #2a1458, #121217 75%);
 }
+
+/* soft rings behind the equalizer */
+.hero::before,
+.hero::after {
+  content: "";
+  position: absolute;
+  right: -90px;
+  top: 50%;
+  border-radius: 50%;
+  border: 1px solid rgba(192, 132, 252, 0.22);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.hero::before {
+  width: 360px;
+  height: 360px;
+}
+
+.hero::after {
+  width: 560px;
+  height: 560px;
+  right: -190px;
+  border-color: rgba(192, 132, 252, 0.1);
+}
+
+.hero > * {
+  position: relative;
+  z-index: 1;
+}
+
 .hero h1 {
-  font-size: clamp(28px, 4vw, 46px);
-  line-height: 1.1;
-  max-width: 565px;
+  max-width: 580px;
+  font-size: clamp(30px, 4.6vw, 54px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
 }
+
 .hero p {
-  color: var(--dim);
-  margin: 12px 0 22px;
   max-width: 440px;
+  margin: 14px 0 26px;
+  color: #c9c4d9;
+  font-size: 16px;
 }
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ---------- Equalizer (decorative) ---------- */
+.eq {
+  position: absolute;
+  right: 56px;
+  bottom: 44px;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  height: 120px;
+}
+
+.eq i {
+  width: 9px;
+  height: 100%;
+  border-radius: 6px;
+  background: linear-gradient(to top, var(--purple), var(--purple2));
+  transform-origin: bottom;
+  animation: eq 1.2s ease-in-out infinite alternate;
+}
+
+.eq i:nth-child(1) { animation-duration: 0.9s; }
+.eq i:nth-child(2) { animation-duration: 1.4s; animation-delay: -0.3s; }
+.eq i:nth-child(3) { animation-duration: 1.1s; animation-delay: -0.6s; }
+.eq i:nth-child(4) { animation-duration: 1.6s; animation-delay: -0.2s; }
+.eq i:nth-child(5) { animation-duration: 1s; animation-delay: -0.8s; }
+.eq i:nth-child(6) { animation-duration: 1.3s; animation-delay: -0.5s; }
+.eq i:nth-child(7) { animation-duration: 0.8s; animation-delay: -0.1s; }
+
+@keyframes eq {
+  from { transform: scaleY(0.15); }
+  to { transform: scaleY(1); }
+}
+
+/* ---------- Sections ---------- */
+[data-page="home"] h2 {
+  margin: 38px 0 16px;
+  font-size: 24px;
+  letter-spacing: -0.01em;
+}
+
+/* Trending songs sit in their own panel */
+[data-page="home"] .tracks {
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+}
+
+/* Artists: ring appears around the photo on hover */
+[data-page="home"] .card.artist img {
+  transition: box-shadow 0.25s;
+}
+
+[data-page="home"] .card.artist:hover img {
+  box-shadow: 0 0 0 3px var(--purple), 0 10px 26px rgba(139, 92, 246, 0.35);
+}
+
+/* ---------- Tablet ---------- */
+@media (max-width: 1000px) {
+  .eq {
+    right: 32px;
+    opacity: 0.6;
+  }
+}
+
+/* ---------- Mobile ---------- */
 @media (max-width: 720px) {
-.hero {
-    padding: 30px;
+  .hero {
+    min-height: 0;
+    padding: 28px 22px;
+  }
+
+  .eq,
+  .hero::before,
+  .hero::after {
+    display: none;
+  }
+
+  /* song cards become a swipeable row */
+  [data-page="home"] .grid {
+    grid-auto-flow: column;
+    grid-auto-columns: 150px;
+    grid-template-columns: none;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  [data-page="home"] .grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  [data-page="home"] .grid > * {
+    scroll-snap-align: start;
   }
 }
