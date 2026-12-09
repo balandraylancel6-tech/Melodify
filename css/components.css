@@ -87,7 +87,7 @@
   grid-template-columns: 48px 1fr minmax(0, 0.7fr) auto auto auto auto;
   gap: 12px;
   align-items: center;
-  padding: 8px 12px;
+  padding: 9px 12px;
   border-radius: 10px;
   cursor: pointer;
   transition: 0.15s;
