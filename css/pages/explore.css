@@ -4,7 +4,7 @@
   gap: 10px;
 }
 .chip {
-  padding: 10px 25px;
+  padding: 10px 20px;
   border-radius: 30px;
   background: var(--card);
   border: 1px solid var(--line);
@@ -17,4 +17,21 @@
 
 .hint {
   color: var(--dim);
+}
+
+/* ---------- Polish ---------- */
+.chip {
+  font-weight: 500;
+}
+
+.chip:hover {
+  transform: translateY(-2px);
+}
+
+.chip:active {
+  transform: scale(0.96);
+}
+
+[data-page="explore"] .hint {
+  margin-bottom: 8px;
 }
