@@ -97,4 +97,43 @@ const API = {
       tracks: r.filter((x) => x.previewUrl).map((x) => this.track(x)),
     };
   },
+  // Search OPM songs using the PH storefront by default
+  async opm(term = "OPM", limit = 25, country = "PH") {
+    const params = new URLSearchParams({
+      term,
+      media: "music",
+      entity: "song",
+      limit: String(limit),
+    });
+    if (country) params.set("country", country);
+
+    const r = await this.get(`/search?${params.toString()}`);
+    return r
+      .filter((x) => x.previewUrl && x.trackId)
+      .map((x) => this.track(x));
+  },
+  // Fetch a curated, deduplicated mix of OPM tracks across popular artists/terms
+  async opmCollection(
+    queries = [
+      "Ben&Ben",
+      "Moira Dela Torre",
+      "SB19",
+      "Eraserheads",
+      "Parokya ni Edgar",
+      "Up Dharma Down",
+      "IV of Spades",
+      "Rivermaya",
+    ],
+    perTerm = 5,
+  ) {
+    const batches = await Promise.all(
+      queries.map((term) => this.opm(term, perTerm, "PH")),
+    );
+    const seen = new Set();
+    return batches.flat().filter((track) => {
+      if (seen.has(track.id)) return false;
+      seen.add(track.id);
+      return true;
+    });
+  },
 };
