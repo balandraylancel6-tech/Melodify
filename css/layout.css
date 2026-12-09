@@ -4,7 +4,7 @@
   width: var(--side);
   background: var(--panel);
   border-right: 1px solid var(--line);
-  padding: 28px 18px;
+  padding: 30px 18px;
   z-index: 20;
 }
 .logo {
