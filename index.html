@@ -6,14 +6,16 @@
       name="viewport"
       content="width=device-width, initial-scale=1"
     />
+    <meta name="theme-color" content="#121217" />
     <title>Melodify – Your Personal Music Universe</title>
     <link
       rel="icon"
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>"
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <!-- Shared CSS (every screen) -->
@@ -24,59 +26,99 @@
     <!-- Screen CSS (css/pages/*.css) is loaded by js/app.js when you open that screen -->
   </head>
   <body>
-    <aside class="sidebar">
+    <aside class="sidebar" aria-label="Primary Sidebar">
       <a class="logo" href="#/home">
-        <span class="dot"></span>
+        <span class="dot" aria-hidden="true"></span>
         Melodify
       </a>
-      <nav id="nav">
+      <nav id="nav" aria-label="Main Navigation">
         <a href="#/home" data-r="home">
-          <i>⌂</i>
-          Home
+          <i aria-hidden="true">⌂</i>
+          <span>Home</span>
         </a>
         <a href="#/explore" data-r="explore">
-          <i>⌕</i>
-          Explore
+          <i aria-hidden="true">⌕</i>
+          <span>Explore</span>
         </a>
         <a href="#/playlists" data-r="playlists">
-          <i>☰</i>
-          My Playlists
+          <i aria-hidden="true">☰</i>
+          <span>My Playlists</span>
         </a>
         <a href="#/favorites" data-r="favorites">
-          <i>♥</i>
-          Favorites
+          <i aria-hidden="true">♥</i>
+          <span>Favorites</span>
+        </a>
+        <a href="#/queue" data-r="queue">
+          <i aria-hidden="true">♫</i>
+          <span>Queue</span>
         </a>
       </nav>
     </aside>
+
     <div class="main">
       <header class="topbar">
-        <form id="searchForm">
+        <form id="searchForm" role="search">
           <input
             id="searchInput"
             type="search"
             placeholder="Search songs, artists, albums…"
-            aria-label="Search"
+            aria-label="Search songs, artists, albums"
+            autocomplete="off"
           />
         </form>
       </header>
-      <main id="view"></main>
+      <main id="view" tabindex="-1"></main>
     </div>
-    <footer class="player" id="player">
+
+    <footer class="player" id="player" aria-label="Audio Player">
       <div class="np">
         <img id="pArt" src="" alt="" />
         <div class="meta">
           <b id="pTitle">Nothing playing</b>
           <span id="pArtist">Pick a song to start</span>
         </div>
-        <button class="icon" id="pFav" title="Favorite">♡</button>
+        <button
+          type="button"
+          class="icon"
+          id="pFav"
+          title="Favorite"
+          aria-label="Toggle favorite"
+          aria-pressed="false"
+        >
+          ♡
+        </button>
       </div>
+
       <div class="ctrl">
         <div class="btns">
-          <button class="icon" id="pPrev" title="Previous">⏮</button>
-          <button class="icon big" id="pPlay" title="Play / Pause">
+          <button
+            type="button"
+            class="icon"
+            id="pPrev"
+            title="Previous"
+            aria-label="Previous track"
+          >
+            ⏮
+          </button>
+          <button
+            type="button"
+            class="icon big"
+            id="pPlay"
+            title="Play / Pause"
+            aria-label="Play or pause"
+            aria-pressed="false"
+          >
             ▶
           </button>
-          <button class="icon" id="pNext" title="Next">⏭</button>
+          <button
+            type="button"
+            class="icon"
+            id="pNext"
+            title="Next"
+            aria-label="Next track"
+          >
+            ⏭
+          </button>
         </div>
         <div class="bar">
           <span id="pCur">0:00</span>
@@ -87,13 +129,23 @@
             max="100"
             value="0"
             step="0.1"
-            aria-label="Progress"
+            aria-label="Seek progress"
           />
           <span id="pDur">0:30</span>
         </div>
       </div>
+
       <div class="vol">
-        <span>🔊</span>
+        <a
+          href="#/queue"
+          class="icon"
+          id="pQueueBtn"
+          title="Up Next Queue"
+          aria-label="Open queue"
+        >
+          ♫
+        </a>
+        <span aria-hidden="true">🔊</span>
         <input
           type="range"
           id="pVol"
@@ -105,8 +157,10 @@
         />
       </div>
     </footer>
+
     <dialog id="modal"></dialog>
-    <div id="toast"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+
     <script src="js/storage.js"></script>
     <script src="js/api.js"></script>
     <script src="js/player.js"></script>
