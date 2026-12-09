@@ -212,3 +212,72 @@ dialog .end {
     transition: none !important;
   }
 }
+
+/* ---------- Design tokens & polish ---------- */
+:root {
+  --radius: 14px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+  --purple-soft: rgba(139, 92, 246, 0.16);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--hover) transparent;
+}
+
+::selection {
+  background: var(--purple);
+  color: #fff;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+.page-title {
+  letter-spacing: -0.02em;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn.ghost:hover {
+  background: var(--hover);
+  border-color: var(--purple);
+}
+
+.empty {
+  padding: 56px 20px;
+  border-color: var(--line);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+#toast {
+  font-weight: 500;
+  box-shadow: 0 10px 30px rgba(139, 92, 246, 0.4);
+}
+
+dialog {
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+
+dialog[open] {
+  animation: pop 0.22s var(--ease);
+}
+
+dialog input[type="text"]:focus {
+  outline: 0;
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25);
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
