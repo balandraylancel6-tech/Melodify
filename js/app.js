@@ -5,6 +5,7 @@ const App = {
   qList: [],
   qIdx: -1,
   qPlaying: false,
+  audio: null,
 
   $: (s) => document.querySelector(s),
   esc: (s) =>
@@ -28,22 +29,189 @@ const App = {
     this.tt = setTimeout(() => t.classList.remove("show"), 2200);
   },
 
-  // ---------- queue & playback state (standalone, no Player.js needed) ----------
+  // ---------- audio & queue state (standalone, no Player.js needed) ----------
+  getAudioSrc(track) {
+    return (
+      track?.preview ||
+      track?.previewUrl ||
+      track?.audio ||
+      track?.audioUrl ||
+      track?.streamUrl ||
+      track?.url ||
+      ""
+    );
+  },
+
+  formatTime(sec) {
+    const safe = Number.isFinite(sec) && sec >= 0 ? Math.floor(sec) : 0;
+    const m = Math.floor(safe / 60);
+    const s = safe % 60;
+    return `${m}:${String(s).padStart(2, "0")}`;
+  },
+
+  syncQueueSpin() {
+    const card = this.$('[data-page="queue"] .now-playing-card');
+    if (!card) return;
+    const hasTrack = this.qIdx >= 0 && Boolean(this.qList[this.qIdx]);
+    card.classList.toggle("is-playing", Boolean(hasTrack && this.qPlaying));
+  },
+
+  syncPlayerBar() {
+    const now = this.qIdx >= 0 && this.qList[this.qIdx] ? this.qList[this.qIdx] : null;
+    const titleEl = this.$("#pTitle");
+    const artistEl = this.$("#pArtist");
+    const artEl = this.$("#pArt");
+    const playBtn = this.$("#pPlay");
+    const favBtn = this.$("#pFav");
+
+    if (titleEl) {
+      titleEl.textContent = now ? now.name || now.title || "Untitled" : "Nothing playing";
+    }
+    if (artistEl) {
+      artistEl.textContent = now ? now.artist || "Unknown artist" : "Pick a song to start";
+    }
+    if (artEl) {
+      artEl.src = now?.art || "";
+      artEl.alt = now ? now.name || now.title || "" : "";
+    }
+    if (playBtn) {
+      playBtn.textContent = this.qPlaying ? "❚❚" : "▶";
+      playBtn.setAttribute("aria-pressed", String(this.qPlaying));
+    }
+    if (favBtn) {
+      const isFav = now ? Store.isFav(now.id) : false;
+      favBtn.textContent = isFav ? "♥" : "♡";
+      favBtn.classList.toggle("on", isFav);
+      favBtn.setAttribute("aria-pressed", String(isFav));
+    }
+  },
+
+  ensureAudio() {
+    if (this.audio) return this.audio;
+    const el = new Audio();
+    const volEl = this.$("#pVol");
+    if (volEl) el.volume = Number(volEl.value ?? 0.7);
+
+    el.addEventListener("loadedmetadata", () => {
+      const pDur = this.$("#pDur");
+      if (pDur && Number.isFinite(el.duration) && el.duration > 0) {
+        pDur.textContent = this.formatTime(el.duration);
+      }
+    });
+
+    el.addEventListener("timeupdate", () => {
+      const cur = el.currentTime || 0;
+      const dur =
+        Number.isFinite(el.duration) && el.duration > 0 ? el.duration : 30;
+      const seek = this.$("#pSeek");
+      const pCur = this.$("#pCur");
+      const pDur = this.$("#pDur");
+
+      if (seek && !seek.dataset.seeking) {
+        seek.value = String(Math.min(100, Math.max(0, (cur / dur) * 100)));
+      }
+      if (pCur) pCur.textContent = this.formatTime(cur);
+      if (pDur) pDur.textContent = this.formatTime(dur);
+    });
+
+    el.addEventListener("play", () => {
+      this.qPlaying = true;
+      this.syncPlayerBar();
+      this.syncQueueSpin();
+    });
+
+    el.addEventListener("pause", () => {
+      this.qPlaying = false;
+      this.syncPlayerBar();
+      this.syncQueueSpin();
+    });
+
+    el.addEventListener("ended", () => {
+      if (this.qIdx + 1 < this.qList.length) {
+        this.qIdx += 1;
+        this.playCurrentAudio(true);
+        if (location.hash.startsWith("#/queue")) this.route();
+      } else {
+        this.qPlaying = false;
+        this.syncPlayerBar();
+        this.syncQueueSpin();
+        if (location.hash.startsWith("#/queue")) this.route();
+      }
+    });
+
+    el.addEventListener("error", () => {
+      this.qPlaying = false;
+      this.syncPlayerBar();
+      this.syncQueueSpin();
+      this.toast("Unable to play audio preview.");
+    });
+
+    this.audio = el;
+    return el;
+  },
+
+  playCurrentAudio(restart = true) {
+    const el = this.ensureAudio();
+    const now = this.qIdx >= 0 && this.qList[this.qIdx] ? this.qList[this.qIdx] : null;
+    this.syncPlayerBar();
+
+    if (!now) {
+      el.pause();
+      this.qPlaying = false;
+      this.syncQueueSpin();
+      return;
+    }
+
+    const src = this.getAudioSrc(now);
+    if (!src) {
+      this.qPlaying = false;
+      this.syncPlayerBar();
+      this.syncQueueSpin();
+      this.toast("No preview audio available for this track.");
+      return;
+    }
+
+    if (el.src !== src) {
+      el.src = src;
+    }
+    if (restart) {
+      el.currentTime = 0;
+    }
+
+    el.play()
+      .then(() => {
+        this.qPlaying = true;
+        this.syncPlayerBar();
+        this.syncQueueSpin();
+      })
+      .catch(() => {
+        this.qPlaying = false;
+        this.syncPlayerBar();
+        this.syncQueueSpin();
+        this.toast("Tap Play again to start audio.");
+      });
+  },
+
   setQueue(tracks, startIndex = 0, play = true) {
     this.qList = Array.isArray(tracks) ? [...tracks] : [];
     this.qIdx = this.qList.length
       ? Math.max(0, Math.min(startIndex, this.qList.length - 1))
       : -1;
-    this.qPlaying = Boolean(play && this.qIdx >= 0);
 
     const current = this.qIdx >= 0 ? this.qList[this.qIdx] : null;
     if (current && typeof Store.addRecent === "function") {
       Store.addRecent(current);
     }
-    if (current) {
-      this.toast(`${play ? "Playing" : "Queued"}: ${current.name || current.title || "Track"}`);
+
+    if (play && current) {
+      this.playCurrentAudio(true);
+    } else {
+      this.qPlaying = false;
+      this.syncPlayerBar();
+      this.syncQueueSpin();
     }
   },
+
   syncFavButtons(trackId) {
     const isFav = Store.isFav(trackId);
     document.querySelectorAll(`.row[data-id="${trackId}"] .fav`).forEach((b) => {
@@ -51,6 +219,10 @@ const App = {
       b.classList.toggle("on", isFav);
       b.setAttribute("aria-pressed", String(isFav));
     });
+    const now = this.qIdx >= 0 && this.qList[this.qIdx] ? this.qList[this.qIdx] : null;
+    if (now && String(now.id) === String(trackId)) {
+      this.syncPlayerBar();
+    }
   },
 
   // ---------- reusable HTML builders ----------
@@ -357,7 +529,7 @@ const App = {
               <h2>${A.esc(now.name || now.title || "Untitled")}</h2>
               <p>${A.esc(now.artist || "Unknown artist")}</p>
             </div>
-            <button type="button" class="btn ghost" data-act="qtoggle">${A.qPlaying ? "Pause" : "Spin / Play"}</button>
+            <button type="button" class="btn ghost" data-act="qtoggle">${A.qPlaying ? "Pause" : "Play"}</button>
           </div>`
         : `<div class="now-playing-card">
             <div class="avatar">♫</div>
@@ -448,6 +620,8 @@ const App = {
       const html = await this.pages[page](this, arg);
       if (token !== this.tok) return;
       view.innerHTML = html;
+      this.syncPlayerBar();
+      this.syncQueueSpin();
       window.scrollTo(0, 0);
       view.focus({ preventScroll: true });
 
@@ -471,6 +645,9 @@ const App = {
     if (this._inited) return this.route();
     this._inited = true;
 
+    this.ensureAudio();
+    this.syncPlayerBar();
+
     const searchForm = this.$("#searchForm");
     if (searchForm) {
       searchForm.onsubmit = (e) => {
@@ -478,6 +655,81 @@ const App = {
         const q = this.$("#searchInput").value.trim();
         if (q) location.hash = "#/explore/" + encodeURIComponent(q);
       };
+    }
+
+    // Bottom player controls (#pPlay, #pPrev, #pNext, #pFav, #pSeek, #pVol)
+    const pPlay = this.$("#pPlay");
+    if (pPlay) {
+      pPlay.onclick = () => {
+        if (this.qIdx < 0 && this.qList.length) {
+          this.qIdx = 0;
+        }
+        if (this.qIdx < 0) return this.toast("Pick a song to start.");
+        const el = this.ensureAudio();
+        if (el.paused || !this.qPlaying) {
+          this.playCurrentAudio(false);
+        } else {
+          el.pause();
+        }
+        if (location.hash.startsWith("#/queue")) this.route();
+      };
+    }
+
+    const pPrev = this.$("#pPrev");
+    if (pPrev) {
+      pPrev.onclick = () => {
+        if (!this.qList.length) return;
+        this.qIdx = this.qIdx > 0 ? this.qIdx - 1 : this.qList.length - 1;
+        if (typeof Store.addRecent === "function") Store.addRecent(this.qList[this.qIdx]);
+        this.playCurrentAudio(true);
+        if (location.hash.startsWith("#/queue")) this.route();
+      };
+    }
+
+    const pNext = this.$("#pNext");
+    if (pNext) {
+      pNext.onclick = () => {
+        if (!this.qList.length) return;
+        this.qIdx = this.qIdx + 1 < this.qList.length ? this.qIdx + 1 : 0;
+        if (typeof Store.addRecent === "function") Store.addRecent(this.qList[this.qIdx]);
+        this.playCurrentAudio(true);
+        if (location.hash.startsWith("#/queue")) this.route();
+      };
+    }
+
+    const pFav = this.$("#pFav");
+    if (pFav) {
+      pFav.onclick = () => {
+        const now = this.qIdx >= 0 && this.qList[this.qIdx] ? this.qList[this.qIdx] : null;
+        if (now) this.toggleFav(now);
+      };
+    }
+
+    const pSeek = this.$("#pSeek");
+    if (pSeek) {
+      pSeek.addEventListener("input", () => {
+        pSeek.dataset.seeking = "1";
+        const el = this.ensureAudio();
+        const dur =
+          Number.isFinite(el.duration) && el.duration > 0 ? el.duration : 30;
+        const nextTime = (Number(pSeek.value) / 100) * dur;
+        const pCur = this.$("#pCur");
+        if (pCur) pCur.textContent = this.formatTime(nextTime);
+      });
+      pSeek.addEventListener("change", () => {
+        const el = this.ensureAudio();
+        const dur =
+          Number.isFinite(el.duration) && el.duration > 0 ? el.duration : 30;
+        el.currentTime = (Number(pSeek.value) / 100) * dur;
+        delete pSeek.dataset.seeking;
+      });
+    }
+
+    const pVol = this.$("#pVol");
+    if (pVol) {
+      pVol.addEventListener("input", () => {
+        this.ensureAudio().volume = Number(pVol.value);
+      });
     }
 
     window.addEventListener("hashchange", () => this.route());
@@ -542,30 +794,48 @@ const App = {
           return;
         }
         if (a === "qtoggle") {
-          if (this.qIdx >= 0) this.qPlaying = !this.qPlaying;
+          if (this.qIdx >= 0) {
+            const el = this.ensureAudio();
+            const src = this.getAudioSrc(this.qList[this.qIdx]);
+            if (!src) {
+              this.qPlaying = !this.qPlaying;
+            } else if (el.paused || !this.qPlaying) {
+              this.playCurrentAudio(false);
+            } else {
+              el.pause();
+            }
+          }
           return this.route();
         }
         if (a === "qplay") {
           const i = +act.dataset.i;
           if (this.qList[i]) {
             this.qIdx = i;
-            this.qPlaying = true;
             if (typeof Store.addRecent === "function") {
               Store.addRecent(this.qList[i]);
             }
+            this.playCurrentAudio(true);
           }
           return this.route();
         }
         if (a === "qrm") {
           const i = +act.dataset.i;
           if (i >= 0 && i < this.qList.length) {
+            const removingCurrent = i === this.qIdx;
             this.qList.splice(i, 1);
-            if (i < this.qIdx) this.qIdx -= 1;
-            else if (i === this.qIdx) {
-              this.qIdx = this.qList.length
-                ? Math.min(i, this.qList.length - 1)
-                : -1;
-              if (this.qIdx < 0) this.qPlaying = false;
+            if (i < this.qIdx) {
+              this.qIdx -= 1;
+            } else if (removingCurrent) {
+              if (this.qList.length) {
+                this.qIdx = Math.min(i, this.qList.length - 1);
+                if (this.qPlaying) this.playCurrentAudio(true);
+                else this.syncPlayerBar();
+              } else {
+                this.qIdx = -1;
+                this.qPlaying = false;
+                this.ensureAudio().pause();
+                this.syncPlayerBar();
+              }
             }
             this.toast("Removed from queue");
           }
@@ -575,6 +845,8 @@ const App = {
           this.qList = [];
           this.qIdx = -1;
           this.qPlaying = false;
+          this.ensureAudio().pause();
+          this.syncPlayerBar();
           this.toast("Queue cleared");
           return this.route();
         }
