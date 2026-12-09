@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    />
+    <title>Melodify – Your Personal Music Universe</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Shared CSS (every screen) -->
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/player.css" />
+    <!-- Screen CSS (css/pages/*.css) is loaded by js/app.js when you open that screen -->
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="logo" href="#/home">
+        <span class="dot"></span>
+        Melodify
+      </a>
+      <nav id="nav">
+        <a href="#/home" data-r="home">
+          <i>⌂</i>
+          Home
+        </a>
+        <a href="#/explore" data-r="explore">
+          <i>⌕</i>
+          Explore
+        </a>
+        <a href="#/playlists" data-r="playlists">
+          <i>☰</i>
+          My Playlists
+        </a>
+        <a href="#/favorites" data-r="favorites">
+          <i>♥</i>
+          Favorites
+        </a>
+      </nav>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <form id="searchForm">
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Search songs, artists, albums…"
+            aria-label="Search"
+          />
+        </form>
+      </header>
+      <main id="view"></main>
+    </div>
+    <footer class="player" id="player">
+      <div class="np">
+        <img id="pArt" src="" alt="" />
+        <div class="meta">
+          <b id="pTitle">Nothing playing</b>
+          <span id="pArtist">Pick a song to start</span>
+        </div>
+        <button class="icon" id="pFav" title="Favorite">♡</button>
+      </div>
+      <div class="ctrl">
+        <div class="btns">
+          <button class="icon" id="pPrev" title="Previous">⏮</button>
+          <button class="icon big" id="pPlay" title="Play / Pause">
+            ▶
+          </button>
+          <button class="icon" id="pNext" title="Next">⏭</button>
+        </div>
+        <div class="bar">
+          <span id="pCur">0:00</span>
+          <input
+            type="range"
+            id="pSeek"
+            min="0"
+            max="100"
+            value="0"
+            step="0.1"
+            aria-label="Progress"
+          />
+          <span id="pDur">0:30</span>
+        </div>
+      </div>
+      <div class="vol">
+        <span>🔊</span>
+        <input
+          type="range"
+          id="pVol"
+          min="0"
+          max="1"
+          step="0.01"
+          value="0.7"
+          aria-label="Volume"
+        />
+      </div>
+    </footer>
+    <dialog id="modal"></dialog>
+    <div id="toast"></div>
+    <script src="js/storage.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

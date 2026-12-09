@@ -1,0 +1,10 @@
+/* Screen: Favorites (#/favorites) */
+[data-page="favorites"] .head {
+  padding: 28px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.35), transparent 70%);
+}
+
+[data-page="favorites"] .row .fav {
+  color: var(--purple2);
+}

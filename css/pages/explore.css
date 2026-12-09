@@ -1,0 +1,20 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.chip {
+  padding: 10px 20px;
+  border-radius: 30px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  transition: 0.2s;
+}
+.chip:hover {
+  border-color: var(--purple);
+  background: rgba(139, 92, 246, 0.2);
+}
+
+.hint {
+  color: var(--dim);
+}

@@ -1,0 +1,21 @@
+/* Screens: My Playlists (#/playlists) and one playlist (#/playlist/ID) */
+[data-page="playlists"] .head {
+  align-items: center;
+}
+
+[data-page="playlists"] .head .page-title {
+  flex: 1;
+}
+
+[data-page="playlists"] .card .avatar {
+  border-radius: 10px;
+}
+
+[data-page="playlist"] .head .avatar {
+  border-radius: 14px;
+}
+
+[data-page="playlist"] .back,
+[data-page="playlist"] .empty a {
+  color: var(--purple2);
+}

@@ -1,0 +1,13 @@
+/* Screens: Artist details (#/artist/ID) and Album (#/album/ID) */
+[data-page="artist"] .head img,
+[data-page="artist"] .head .avatar {
+  border-radius: 50%;
+}
+
+[data-page="album"] .head img {
+  border-radius: 14px;
+}
+
+[data-page="album"] .head a:hover span {
+  color: var(--purple2);
+}
