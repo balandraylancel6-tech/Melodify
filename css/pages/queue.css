@@ -8,23 +8,94 @@
 }
 
 [data-page="queue"] .now-playing-card {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 20px;
   padding: 20px 24px;
   margin-bottom: 24px;
   border-radius: 20px;
   border: 1px solid rgba(192, 132, 252, 0.28);
+  box-shadow:
+    0 18px 38px -12px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
   background:
-    radial-gradient(circle at 90% 20%, rgba(192, 132, 252, 0.2), transparent 50%),
-    linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(20, 18, 29, 0.85) 75%);
+    radial-gradient(circle at 90% 20%, rgba(192, 132, 252, 0.22), transparent 50%),
+    linear-gradient(135deg, rgba(139, 92, 246, 0.24), rgba(20, 18, 29, 0.85) 75%);
 }
 
-[data-page="queue"] .now-playing-card img {
-  width: 72px;
-  height: 72px;
-  border-radius: 12px;
+/* Spinning cassette reel / vinyl disc */
+[data-page="queue"] .now-playing-card .avatar {
+  position: relative;
+  flex-shrink: 0;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  color: #fff;
+  background:
+    radial-gradient(
+      circle at center,
+      #14121d 0 13px,
+      rgba(255, 255, 255, 0.24) 13.5px 14.5px,
+      transparent 15px
+    ),
+    repeating-radial-gradient(
+      circle at center,
+      rgba(192, 132, 252, 0.24) 0 4px,
+      rgba(139, 92, 246, 0.08) 4px 8px
+    ),
+    linear-gradient(135deg, var(--purple, #8b5cf6), var(--purple2, #c084fc));
+  border: 2px solid rgba(192, 132, 252, 0.48);
+  box-shadow:
+    0 12px 26px -6px rgba(139, 92, 246, 0.55),
+    inset 0 0 0 4px rgba(18, 18, 23, 0.45);
+  animation: tapeSpin 4s linear infinite;
+  animation-play-state: paused;
+}
+
+[data-page="queue"] .now-playing-card .avatar::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+  pointer-events: none;
+}
+
+[data-page="queue"] .now-playing-card .avatar > * {
+  position: relative;
+  z-index: 1;
+}
+
+[data-page="queue"] .now-playing-card img,
+[data-page="queue"] .now-playing-card .avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
   object-fit: cover;
+}
+
+[data-page="queue"] .now-playing-card.is-playing .avatar {
+  animation-play-state: running;
+}
+
+@keyframes tapeSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-page="queue"] .now-playing-card .avatar {
+    animation: none;
+  }
 }
 
 [data-page="queue"] .queue-list {
@@ -56,4 +127,24 @@
   text-align: center;
   border-radius: 18px;
   border: 1px dashed rgba(192, 132, 252, 0.25);
+}
+
+[data-page="queue"] .queue-empty a {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--purple2, #c084fc);
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  [data-page="queue"] .now-playing-card {
+    gap: 14px;
+    padding: 16px 18px;
+  }
+
+  [data-page="queue"] .now-playing-card .avatar {
+    width: 72px;
+    height: 72px;
+    font-size: 22px;
+  }
 }
