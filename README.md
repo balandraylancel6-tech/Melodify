@@ -2,17 +2,6 @@
 
 A music discovery website built with plain HTML, CSS and vanilla JavaScript. Search millions of songs with the free iTunes Search API and listen to 30-second previews.
 
-## Run it
-1. Download or unzip the `melodify` folder.
-2. Open `index.html` in any modern browser (Chrome, Edge, Firefox, Safari).
-3. You need an internet connection (music data and previews come from iTunes).
-
-If your browser blocks requests when opening the file directly, start a tiny local server instead:
-```
-cd melodify
-python3 -m http.server 8000
-```
-then visit http://localhost:8000.
 
 ## Features
 - **Home** – featured music, trending songs, popular artists, recently played
@@ -37,7 +26,5 @@ js/api.js         iTunes API calls (Fetch)
 js/player.js      HTML Audio player logic
 js/app.js         router, pages, buttons and modals
 ```
-Pages use hash routing (`#/home`, `#/explore`, `#/playlists`, `#/favorites`, `#/artist/ID`), so no server is needed.
 
-## Notes
-iTunes provides only 30-second previews, and some tracks have none (those are hidden). Clearing your browser data erases playlists and favorites.
+
