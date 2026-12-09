@@ -2,6 +2,10 @@
 const App = {
   lists: {},
   n: 0,
+  qList: [],
+  qIdx: -1,
+  qPlaying: false,
+
   $: (s) => document.querySelector(s),
   esc: (s) =>
     String(s ?? "").replace(
@@ -24,6 +28,31 @@ const App = {
     this.tt = setTimeout(() => t.classList.remove("show"), 2200);
   },
 
+  // ---------- queue & playback state (standalone, no Player.js needed) ----------
+  setQueue(tracks, startIndex = 0, play = true) {
+    this.qList = Array.isArray(tracks) ? [...tracks] : [];
+    this.qIdx = this.qList.length
+      ? Math.max(0, Math.min(startIndex, this.qList.length - 1))
+      : -1;
+    this.qPlaying = Boolean(play && this.qIdx >= 0);
+
+    const current = this.qIdx >= 0 ? this.qList[this.qIdx] : null;
+    if (current && typeof Store.addRecent === "function") {
+      Store.addRecent(current);
+    }
+    if (current) {
+      this.toast(`${play ? "Playing" : "Queued"}: ${current.name || current.title || "Track"}`);
+    }
+  },
+  syncFavButtons(trackId) {
+    const isFav = Store.isFav(trackId);
+    document.querySelectorAll(`.row[data-id="${trackId}"] .fav`).forEach((b) => {
+      b.textContent = isFav ? "♥" : "♡";
+      b.classList.toggle("on", isFav);
+      b.setAttribute("aria-pressed", String(isFav));
+    });
+  },
+
   // ---------- reusable HTML builders ----------
   reg(tracks) {
     const id = "l" + ++this.n;
@@ -34,7 +63,7 @@ const App = {
     const id = this.reg(tracks);
     return `<div class="grid">${tracks
       .map(
-        (t, i) => `<div class="card" data-list="${id}" data-i="${i}" data-id="${t.id}">
+        (t, i) => `<div class="card" data-list="${id}" data-i="${i}" data-id="${this.esc(t.id)}">
       <img src="${this.esc(t.art)}" alt="" loading="lazy"><b>${this.esc(t.name)}</b><span>${this.esc(t.artist)}</span><button type="button" class="fab" aria-label="Play ${this.esc(t.name)}">▶</button></div>`,
       )
       .join("")}</div>`;
@@ -43,7 +72,7 @@ const App = {
     const id = this.reg(tracks);
     return `<div class="tracks">${tracks
       .map(
-        (t, i) => `<div class="row" data-list="${id}" data-i="${i}" data-id="${t.id}">
+        (t, i) => `<div class="row" data-list="${id}" data-i="${i}" data-id="${this.esc(t.id)}">
       <img src="${this.esc(t.art)}" alt="" loading="lazy"><div class="meta"><b>${this.esc(t.name)}</b><a href="#/artist/${this.esc(t.artistId)}">${this.esc(t.artist)}</a></div>
       <span class="album">${this.esc(t.album)}</span>
       <button type="button" class="icon fav ${Store.isFav(t.id) ? "on" : ""}" data-act="fav" title="Favorite" aria-pressed="${Store.isFav(t.id)}">${Store.isFav(t.id) ? "♥" : "♡"}</button>
@@ -150,12 +179,7 @@ const App = {
     const isFav = Store.toggleFav(t);
     this.toast(isFav ? "Added to favorites" : "Removed from favorites");
     if (location.hash.startsWith("#/favorites")) this.route();
-    document.querySelectorAll(`.row[data-id="${t.id}"] .fav`).forEach((b) => {
-      b.textContent = isFav ? "♥" : "♡";
-      b.classList.toggle("on", isFav);
-      b.setAttribute("aria-pressed", String(isFav));
-    });
-    Player.refresh();
+    this.syncFavButtons(t.id);
   },
 
   // ---------- pages ----------
@@ -178,7 +202,7 @@ const App = {
           });
         }
       });
-      const recent = Store.recent();
+      const recent = typeof Store.recent === "function" ? Store.recent() : [];
       return (
         `<section class="hero"><h1>Your personal music universe</h1><p>Discover new songs, build playlists and keep your favorites close. Free 30-second previews.</p>
         <div class="hero-actions"><a class="btn" href="#/explore">Start exploring</a></div></section>` +
@@ -311,31 +335,29 @@ const App = {
       );
     },
     async queue(A) {
-      const qList =
-        (Array.isArray(Player.queue) && Player.queue) ||
-        (Array.isArray(Player.list) && Player.list) ||
-        Store.recent() ||
-        [];
-      const curIdx =
-        typeof Player.idx === "number"
-          ? Player.idx
-          : typeof Player.index === "number"
-            ? Player.index
-            : -1;
-      const now =
-        Player.current ||
-        Player.track ||
-        (curIdx >= 0 && qList[curIdx]) ||
-        null;
+      if (!A.qList.length) {
+        const recent = typeof Store.recent === "function" ? Store.recent() : [];
+        if (recent.length) {
+          A.qList = [...recent];
+          A.qIdx = 0;
+          A.qPlaying = false;
+        }
+      }
+
+      const now = A.qIdx >= 0 && A.qList[A.qIdx] ? A.qList[A.qIdx] : null;
+      const upcoming = A.qList
+        .map((t, i) => ({ t, i }))
+        .filter(({ i }) => i !== A.qIdx);
 
       const nowHtml = now
-        ? `<div class="now-playing-card">
-            ${now.art ? `<img src="${A.esc(now.art)}" alt="">` : '<div class="avatar">♫</div>'}
+        ? `<div class="now-playing-card ${A.qPlaying ? "is-playing" : ""}">
+            <div class="avatar">${now.art ? `<img src="${A.esc(now.art)}" alt="">` : "♫"}</div>
             <div>
-              <span>Now Playing</span>
+              <span>${A.qPlaying ? "Now Playing" : "Paused / Ready"}</span>
               <h2>${A.esc(now.name || now.title || "Untitled")}</h2>
               <p>${A.esc(now.artist || "Unknown artist")}</p>
             </div>
+            <button type="button" class="btn ghost" data-act="qtoggle">${A.qPlaying ? "Pause" : "Spin / Play"}</button>
           </div>`
         : `<div class="now-playing-card">
             <div class="avatar">♫</div>
@@ -346,44 +368,34 @@ const App = {
             </div>
           </div>`;
 
-      const upcoming =
-        curIdx >= 0 && qList.length > curIdx + 1
-          ? qList.slice(curIdx + 1)
-          : curIdx < 0
-            ? qList
-            : [];
-
       const listHtml = upcoming.length
         ? `<div class="queue-list">${upcoming
-            .map((t, i) => {
-              const actualIndex = curIdx >= 0 ? curIdx + 1 + i : i;
-              return `<div class="queue-item" data-q-index="${actualIndex}">
+            .map(
+              ({ t, i }) => `<div class="queue-item">
                 <div class="meta">
                   <b>${A.esc(t.name || t.title || "Untitled")}</b>
                   <span>${A.esc(t.artist || "Unknown artist")}</span>
                 </div>
                 <div class="actions">
-                  <button type="button" class="icon" data-act="qplay" data-i="${actualIndex}" title="Play now">▶</button>
-                  <button type="button" class="icon" data-act="qrm" data-i="${actualIndex}" title="Remove">✕</button>
+                  <button type="button" class="icon" data-act="qplay" data-i="${i}" title="Play now">▶</button>
+                  <button type="button" class="icon" data-act="qrm" data-i="${i}" title="Remove">✕</button>
                 </div>
-              </div>`;
-            })
+              </div>`,
+            )
             .join("")}</div>`
         : `<div class="queue-empty">
             <p>No upcoming songs in queue.</p>
             <a href="#/home">Go to Home</a>
           </div>`;
 
-      return (
-        `<section data-page="queue">
-          <div class="queue-head">
-            <h1 class="page-title">Up Next</h1>
-            <button type="button" class="btn ghost" data-act="qclear">Clear queue</button>
-          </div>
-          ${nowHtml}
-          ${listHtml}
-        </section>`
-      );
+      return `<section data-page="queue">
+        <div class="queue-head">
+          <h1 class="page-title">Up Next</h1>
+          <button type="button" class="btn ghost" data-act="qclear">Clear queue</button>
+        </div>
+        ${nowHtml}
+        ${listHtml}
+      </section>`;
     },
   },
 
@@ -436,7 +448,6 @@ const App = {
       const html = await this.pages[page](this, arg);
       if (token !== this.tok) return;
       view.innerHTML = html;
-      Player.refresh();
       window.scrollTo(0, 0);
       view.focus({ preventScroll: true });
 
@@ -459,8 +470,6 @@ const App = {
   init() {
     if (this._inited) return this.route();
     this._inited = true;
-
-    Player.init();
 
     const searchForm = this.$("#searchForm");
     if (searchForm) {
@@ -521,36 +530,60 @@ const App = {
             this.pageList && this.pageList.length
               ? this.pageList
               : this.lists["l" + this.n];
-          return queueList && queueList.length
-            ? Player.play(queueList, 0)
-            : this.toast("No songs to play.");
+          if (queueList && queueList.length) {
+            this.setQueue(queueList, 0, true);
+          } else {
+            this.toast("No songs to play.");
+          }
+          return;
         }
         if (a === "play" && list) {
-          return Player.play(list, +item.dataset.i);
+          this.setQueue(list, +item.dataset.i, true);
+          return;
+        }
+        if (a === "qtoggle") {
+          if (this.qIdx >= 0) this.qPlaying = !this.qPlaying;
+          return this.route();
         }
         if (a === "qplay") {
           const i = +act.dataset.i;
-          const qList = Player.queue || Player.list || [];
-          if (qList[i]) Player.play(qList, i);
+          if (this.qList[i]) {
+            this.qIdx = i;
+            this.qPlaying = true;
+            if (typeof Store.addRecent === "function") {
+              Store.addRecent(this.qList[i]);
+            }
+          }
           return this.route();
         }
         if (a === "qrm") {
           const i = +act.dataset.i;
-          if (Array.isArray(Player.queue)) Player.queue.splice(i, 1);
-          else if (Array.isArray(Player.list)) Player.list.splice(i, 1);
-          this.toast("Removed from queue");
+          if (i >= 0 && i < this.qList.length) {
+            this.qList.splice(i, 1);
+            if (i < this.qIdx) this.qIdx -= 1;
+            else if (i === this.qIdx) {
+              this.qIdx = this.qList.length
+                ? Math.min(i, this.qList.length - 1)
+                : -1;
+              if (this.qIdx < 0) this.qPlaying = false;
+            }
+            this.toast("Removed from queue");
+          }
           return this.route();
         }
         if (a === "qclear") {
-          if (Array.isArray(Player.queue)) Player.queue.length = 0;
-          else if (Array.isArray(Player.list)) Player.list.length = 0;
+          this.qList = [];
+          this.qIdx = -1;
+          this.qPlaying = false;
           this.toast("Queue cleared");
           return this.route();
         }
       }
 
       if (e.target.closest("a")) return;
-      if (list) Player.play(list, +item.dataset.i);
+      if (list) {
+        this.setQueue(list, +item.dataset.i, true);
+      }
     });
 
     this.route();
