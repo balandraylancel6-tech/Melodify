@@ -36,7 +36,7 @@
 .meta span,
 .meta a {
   color: var(--dim);
-  font-size: 13px;
+  font-size: 14px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
