@@ -1,0 +1,59 @@
+/* Screen: Queue (#/queue) */
+[data-page="queue"] .queue-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+[data-page="queue"] .now-playing-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  border-radius: 20px;
+  border: 1px solid rgba(192, 132, 252, 0.28);
+  background:
+    radial-gradient(circle at 90% 20%, rgba(192, 132, 252, 0.2), transparent 50%),
+    linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(20, 18, 29, 0.85) 75%);
+}
+
+[data-page="queue"] .now-playing-card img {
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+[data-page="queue"] .queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 20px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.08));
+  background: var(--panel, rgba(24, 24, 32, 0.72));
+}
+
+[data-page="queue"] .queue-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  transition: background 0.2s ease;
+}
+
+[data-page="queue"] .queue-item:hover {
+  background: var(--panel-hover, rgba(36, 36, 48, 0.85));
+}
+
+[data-page="queue"] .queue-empty {
+  padding: 36px 20px;
+  text-align: center;
+  border-radius: 18px;
+  border: 1px dashed rgba(192, 132, 252, 0.25);
+}
