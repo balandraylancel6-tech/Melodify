@@ -11,3 +11,16 @@
 [data-page="album"] .head a:hover span {
   color: var(--purple2);
 }
+
+/* ---------- Polish ---------- */
+[data-page="artist"] .head,
+[data-page="album"] .head {
+  padding: 28px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), transparent 70%);
+}
+
+[data-page="artist"] .head img,
+[data-page="artist"] .head .avatar {
+  box-shadow: 0 0 0 4px var(--purple), 0 18px 40px rgba(0, 0, 0, 0.55);
+}
