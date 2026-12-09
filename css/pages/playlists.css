@@ -1,37 +1,163 @@
 /* Screens: My Playlists (#/playlists) and one playlist (#/playlist/ID) */
+
+/* ---------- My Playlists (#/playlists) ---------- */
 [data-page="playlists"] .head {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
 [data-page="playlists"] .head .page-title {
   flex: 1;
+  letter-spacing: -0.02em;
+}
+
+[data-page="playlists"] .card {
+  position: relative;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.08));
+  border-radius: 18px;
+  background: var(--panel, rgba(24, 24, 32, 0.72));
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              background 0.25s ease,
+              border-color 0.25s ease,
+              box-shadow 0.28s ease;
+}
+
+[data-page="playlists"] .card:hover {
+  transform: translateY(-4px);
+  background: var(--panel-hover, rgba(36, 36, 48, 0.85));
+  border-color: rgba(192, 132, 252, 0.3);
+  box-shadow: 0 16px 32px -10px rgba(0, 0, 0, 0.55);
 }
 
 [data-page="playlists"] .card .avatar {
-  border-radius: 10px;
-}
-
-[data-page="playlist"] .head .avatar {
-  border-radius: 14px;
-}
-
-[data-page="playlist"] .back,
-[data-page="playlist"] .empty a {
-  color: var(--purple2);
-}
-
-/* ---------- Polish ---------- */
-[data-page="playlists"] .card .avatar {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  width: 100%;
+  border-radius: 12px;
   font-size: 54px;
-  transition: filter 0.25s;
+  background: radial-gradient(circle at 30% 25%, rgba(192, 132, 252, 0.22), rgba(139, 92, 246, 0.08) 70%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+              filter 0.25s ease,
+              box-shadow 0.28s ease;
+}
+
+[data-page="playlists"] .card .avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
 }
 
 [data-page="playlists"] .card:hover .avatar {
-  filter: brightness(1.2);
+  transform: scale(1.03);
+  filter: brightness(1.18);
+  box-shadow: 0 10px 24px -6px rgba(139, 92, 246, 0.35);
+}
+
+/* ---------- Single Playlist (#/playlist/ID) ---------- */
+[data-page="playlist"] .back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+  color: var(--purple2, #c084fc);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+[data-page="playlist"] .back:hover {
+  color: #e9d5ff;
+  transform: translateX(-3px);
 }
 
 [data-page="playlist"] .head {
-  padding: 28px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 28px 32px;
+  margin-bottom: 24px;
   border-radius: 24px;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), transparent 70%);
+  border: 1px solid rgba(192, 132, 252, 0.22);
+  box-shadow:
+    0 20px 44px -14px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  background:
+    radial-gradient(circle at 90% 15%, rgba(192, 132, 252, 0.22), transparent 48%),
+    linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(20, 18, 29, 0.78) 72%);
+}
+
+[data-page="playlist"] .head .avatar {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+  border-radius: 16px;
+  font-size: 64px;
+  background: rgba(139, 92, 246, 0.16);
+  border: 1px solid rgba(192, 132, 252, 0.25);
+  box-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.55);
+}
+
+[data-page="playlist"] .head .avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+[data-page="playlist"] .empty {
+  padding: 40px 24px;
+  text-align: center;
+  border-radius: 18px;
+  border: 1px dashed rgba(192, 132, 252, 0.25);
+  background: rgba(24, 24, 32, 0.45);
+}
+
+[data-page="playlist"] .empty a {
+  color: var(--purple2, #c084fc);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.2s ease;
+}
+
+[data-page="playlist"] .empty a:hover {
+  color: #e9d5ff;
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 720px) {
+  [data-page="playlists"] .head {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  [data-page="playlists"] .card .avatar {
+    font-size: 42px;
+  }
+
+  [data-page="playlist"] .head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 22px;
+    border-radius: 20px;
+  }
+
+  [data-page="playlist"] .head .avatar {
+    width: 96px;
+    height: 96px;
+    font-size: 46px;
+    border-radius: 14px;
+  }
 }
